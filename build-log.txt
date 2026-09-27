@@ -1,0 +1,42 @@
+Syncing data from Git repository... DONE
+Loading gen 6 data... DONE
+Building `data/search-index.js`... 
+(WARNING: NO ARTICLES)
+DONE
+Building `data/teambuilder-tables.js`... DONE
+Building `data/pokedex.js`... DONE
+Building `data/moves,items,abilities,typechart,learnsets.js`...DONE
+Updating file `data/learnsets-g6`... DONE
+Updating animated sprite dimensions... SKIPPED
+Building `data/commands.json` index...
+DONE
+Updating version... DONE
+Compiling TS files... (2 files in 1.056s) DONE
+Copying old client files... DONE
+Updating cachebuster and URLs... WARNING: Could not cachebust /src/battle-log-misc.js in play.pokemonshowdown.com; using random fallback.
+and news... WARNING: Could not cachebust //play.pokemonshowdown.com/src/battle-log-misc.js in teams.pokemonshowdown.com; using random fallback.
+DONE
+node:child_process:991
+    throw err;
+    ^
+
+Error: Command failed: node ./build-tools/update full
+    at genericNodeError (node:internal/errors:983:15)
+    at wrappedFn (node:internal/errors:537:14)
+    at checkExecSyncError (node:child_process:916:11)
+    at execSync (node:child_process:988:15)
+    at Object.<anonymous> (/var/www/pokemon-showdown-client/build:86:1)
+    at Module._compile (node:internal/modules/cjs/loader:1781:14)
+    at Object..js (node:internal/modules/cjs/loader:1913:10)
+    at Module.load (node:internal/modules/cjs/loader:1505:32)
+    at Function._load (node:internal/modules/cjs/loader:1309:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:254:19) {
+  status: 2,
+  signal: null,
+  output: [ null, null, null ],
+  pid: 215921,
+  stdout: null,
+  stderr: null
+}
+
+Node.js v22.23.3
