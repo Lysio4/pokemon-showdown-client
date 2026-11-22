@@ -713,7 +713,7 @@ abstract class BattleTypedSearch<T extends SearchType> {
 			this.formatType = 'agoldenexperience';
 			if (!format) format = 'ou' as ID;
 			this.isDoubles = format.includes('doubles');
-			let dexmod = `agoldenexperience`;
+			let dexmod = `gen9agoldenexperience`;
 			if (this.isDoubles) dexmod += 'doubles';
 			this.dex = Dex.mod(dexmod as ID);
 		}
@@ -933,9 +933,9 @@ abstract class BattleTypedSearch<T extends SearchType> {
 		if (this.formatType === 'frlg') table = table['gen3frlg'];
 		if (this.formatType === 'champions') table = table['champions'];
 		if (this.formatType === 'natdexchampions') table = table['natdexchampions'];
-		// if (this.formatType === 'agoldenexperience' && !this.isDoubles) table = table['agoldenexperience'];
-		// if (this.formatType === 'agoldenexperience' && this.isDoubles) table = table['agoldenexperiencedoubles'];
-		if (this.formatType === 'agoldenexperience') table = table['agoldenexperience'];
+		// if (this.formatType === 'agoldenexperience' && !this.isDoubles) table = table['gen9agoldenexperience'];
+		// if (this.formatType === 'agoldenexperience' && this.isDoubles) table = table['gen9agoldenexperiencedoubles'];
+		if (this.formatType === 'agoldenexperience') table = table['gen9agoldenexperience'];
 		if (this.formatType === 'touhoumons') table = table['gen9toho'];
 		if (speciesid in table.learnsets) return speciesid;
 		const species = this.dex.species.get(speciesid);
@@ -1010,6 +1010,8 @@ abstract class BattleTypedSearch<T extends SearchType> {
 			if (this.formatType === 'frlg') table = table['gen3frlg'];
 			if (this.formatType === 'champions') table = table['champions'];
 			if (this.formatType === 'natdexchampions') table = table['natdexchampions'];
+			// if (this.formatType === 'agoldenexperience' && !this.isDoubles) table = table['gen9agoldenexperience'];
+			// if (this.formatType === 'agoldenexperience' && this.isDoubles) table = table['gen9agoldenexperiencedoubles'];
 			if (this.formatType === 'agoldenexperience') table = table['gen9agoldenexperience'];
 			if (this.formatType === 'touhoumons') table = table['gen9toho'];
 			let learnset = table.learnsets[learnsetid];
@@ -1174,7 +1176,7 @@ class BattlePokemonSearch extends BattleTypedSearch<'pokemon'> {
 			table = table[`gen${dex.gen}doubles`];
 			isDoublesOrBS = true;
 		} else if (this.formatType === 'agoldenexperience') {
-			table = table[`agoldenexperience` + ((this.isDoubles) ? 'doubles' : '')];
+			table = table[`gen9agoldenexperience` + ((this.isDoubles) ? 'doubles' : '')];
 		} else if (this.formatType === 'touhoumons') {
 			table = table[`gen9toho`];
 		} else if (dex.gen < 9 && !this.formatType) {
@@ -1326,8 +1328,8 @@ class BattlePokemonSearch extends BattleTypedSearch<'pokemon'> {
 			'agoldenexperienceaaa', 'agoldenexperiencebh', 'agoldenexperiencegodlygift', 'agoldenexperiencemixandmega',
 			'agoldenexperiencestabmons', 'agoldenexperiencetrademarked',
 			// AGE
-			'agoldenexperienceaaa', 'agoldenexperiencebh', 'agoldenexperiencegodlygift', 'agoldenexperiencemixandmega',
-			'agoldenexperiencestabmons', 'agoldenexperiencetrademarked',
+			'gen9agoldenexperienceaaa', 'gen9agoldenexperiencebh', 'gen9agoldenexperiencegodlygift', 'gen9agoldenexperiencemixandmega',
+			'gen9agoldenexperiencestabmons', 'gen9agoldenexperiencetrademarked',
 		];
 		if (dex.gen >= 6) {
 			if (customBanlists.includes(format) && table.metagameBans?.[format]) {
@@ -1540,6 +1542,8 @@ class BattleItemSearch extends BattleTypedSearch<'item'> {
 		let table = BattleTeambuilderTable;
 		if (this.formatType?.startsWith('bdsp')) {
 			table = table['gen8bdsp'];
+			// } else if (this.formatType === 'agoldenexperiencedoubles') {
+			// table = table[`gen9agoldenexperiencedoubles`];
 		} else if (this.formatType === 'agoldenexperience') {
 			table = table[`gen9agoldenexperience`];
 		} else if (this.formatType === 'bw1') {

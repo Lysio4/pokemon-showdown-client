@@ -30,6 +30,30 @@ const Dex = require('../caches/pokemon-showdown/dist/sim/dex').Dex;
 const { CLIENT_MODS } = require('./build-translations');
 const CompoundWordNames = require('../caches/pokemon-showdown/dist/data/aliases').CompoundWordNames;
 const toID = Dex.toID;
+// test
+const ModConfigData = require('../config/mod-config.js').ModConfigData;
+const ModConfig = ModConfigData.ClientMods;
+var Formats = require('../caches/pokemon-showdown/dist/config/formats.js').Formats;
+
+for (const modid in Dex.dexes) {
+	try {
+		if ((/gen\d/.test(modid) && modid.length === 4) || modid === 'base') continue;
+		let teambuilderConfig = Dex.dexes[modid].data.Scripts.teambuilderConfig;
+		teambuilderConfig = teambuilderConfig ? teambuilderConfig : {};
+		if(teambuilderConfig.moveIsNotUseless) teambuilderConfig.moveIsNotUseless = JSON.stringify(teambuilderConfig.moveIsNotUseless.toString());
+		ModConfig[modid] = ModConfig[modid] ? ModConfig[modid] : {};
+		ModConfig[modid] = Object.assign(ModConfig[modid], teambuilderConfig);
+	} catch(err) {
+		// delete ModConfig[modid];
+		// delete BattleTeambuilderTable[modid];
+		if (debug) {
+			console.log("WARNING: Failed to load config data for " + modid);
+			console.log("This was the error:");
+			console.log(err);
+		}
+	}
+}
+// test
 process.stdout.write("Loading gen 6 data... ");
 Dex.includeData();
 console.log("DONE");
@@ -441,6 +465,8 @@ process.stdout.write("Building `data/teambuilder-tables.js`... ");
 				}
 				if (isAGE) {
 					if (isDoubles) {
+						// const monTier = species.natDexDoublesOverride;
+						// if (monTier) return monTier;
 						return species.doublesTier;
 					}
 					return species.tier;
@@ -486,7 +512,7 @@ process.stdout.write("Building `data/teambuilder-tables.js`... ");
 					'agoldenexperienceaaa', 'agoldenexperiencebh', 'agoldenexperiencegodlygift', 'agoldenexperiencemixandmega',
 					'agoldenexperiencestabmons', 'agoldenexperiencepokebilitiesaaa',
 				])) {
-					const format = Dex.formats.get(`${gen}${isNatDex ? 'nationaldex' : isChampions ? 'champions' : isAGE ? 'gen9agoldenexperience' : ''}${meta}`);
+					const format = Dex.formats.get(`${gen}${isNatDex ? 'nationaldex' : isChampions ? 'champions' : ''}${meta}`);
 					if (!format.exists) continue;
 					const ruleTable = Dex.formats.getRuleTable(format);
 					let banned = ruleTable.isBannedSpecies(species);
@@ -533,6 +559,7 @@ process.stdout.write("Building `data/teambuilder-tables.js`... ");
 		}));
 
 		const tiers = [];
+		const doublesTiers = [];
 		const items = [];
 		const formatSlices = {};
 
