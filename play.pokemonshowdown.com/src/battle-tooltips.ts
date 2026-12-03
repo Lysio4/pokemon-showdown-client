@@ -2580,6 +2580,12 @@ export class BattleTooltips {
 		) {
 			value.set(20, 'Battle Bond');
 		}
+		// PMD Grovyle
+		if (
+			move.id === 'dig' && pokemon.getSpeciesForme() === 'Grovyle-Time-Hero'
+		) {
+			value.set(120, 'Grovyle-Time-Hero');
+		}
 		// Moves that check opponent speed
 		if (move.id === 'electroball' && target) {
 			let { min: minSpe, max: maxSpe } = this.getSpeedRange(target);
