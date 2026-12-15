@@ -30,30 +30,6 @@ const Dex = require('../caches/pokemon-showdown/dist/sim/dex').Dex;
 const { CLIENT_MODS } = require('./build-translations');
 const CompoundWordNames = require('../caches/pokemon-showdown/dist/data/aliases').CompoundWordNames;
 const toID = Dex.toID;
-// test
-const ModConfigData = require('../config/mod-config.js').ModConfigData;
-const ModConfig = ModConfigData.ClientMods;
-var Formats = require('../caches/pokemon-showdown/dist/config/formats.js').Formats;
-
-for (const modid in Dex.dexes) {
-	try {
-		if ((/gen\d/.test(modid) && modid.length === 4) || modid === 'base') continue;
-		let teambuilderConfig = Dex.dexes[modid].data.Scripts.teambuilderConfig;
-		teambuilderConfig = teambuilderConfig ? teambuilderConfig : {};
-		if(teambuilderConfig.moveIsNotUseless) teambuilderConfig.moveIsNotUseless = JSON.stringify(teambuilderConfig.moveIsNotUseless.toString());
-		ModConfig[modid] = ModConfig[modid] ? ModConfig[modid] : {};
-		ModConfig[modid] = Object.assign(ModConfig[modid], teambuilderConfig);
-	} catch(err) {
-		// delete ModConfig[modid];
-		// delete BattleTeambuilderTable[modid];
-		if (debug) {
-			console.log("WARNING: Failed to load config data for " + modid);
-			console.log("This was the error:");
-			console.log(err);
-		}
-	}
-}
-// test
 process.stdout.write("Loading gen 6 data... ");
 Dex.includeData();
 console.log("DONE");
@@ -498,7 +474,8 @@ process.stdout.write("Building `data/teambuilder-tables.js`... ");
 			tierTable[speciesTier].push(id);
 
 			if (genNum >= 5) {
-				for (const meta of (isChampions ? ['4v4doublesuu'] : [
+				const championsMetas = ['4v4doublesuu', 'stabmons', 'almostanyability', 'balancedhackmons', 'mixandmega', 'godlygift'];
+				for (const meta of (isChampions ? championsMetas : [
 					'1v1', '2v2doubles', 'lcuu', 'freeforall', 'ubersuu', 'almostanyability', 'balancedhackmons', 'godlygift', 'mixandmega', 'sharedpower', 'stabmons',
 					'12switch', '350cup', 'alphabetcup', 'badnboosted', 'battlefields', 'biomechmons', 'camomons', 'categoryswap', 'categoryswap',
 					'convergence', 'crossevolution', 'categoryswap', 'ferventimpersonation', 'foresighters', 'formemons', 'fortemons', 'franticfusions',
@@ -1146,8 +1123,10 @@ process.stdout.write("Building `data/teambuilder-tables.js`... ");
 		}
 	}
 	for (const id in learnsets) {
-		BattleTeambuilderTable['natdexchampions'].learnsets[id] = { ...learnsets[id] };
 		const species = Dex.mod('champions').species.get(id);
+		// Champions-only Pokemon cannot inherit never-released historical movepools.
+		const championsOnly = !species.isNonstandard && Dex.species.get(id).natDexTier === 'Illegal';
+		BattleTeambuilderTable['natdexchampions'].learnsets[id] = championsOnly ? {} : { ...learnsets[id] };
 		if (species.isNonstandard) continue;
 		const learnset = ChampionsLearnsets[id].learnset;
 		if (!learnset) continue;

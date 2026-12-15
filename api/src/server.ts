@@ -8,13 +8,16 @@ import * as https from 'node:https';
 import * as dns from 'node:dns';
 import * as fs from 'node:fs';
 import * as net from 'node:net';
+import type { TLSSocket } from 'node:tls';
 import * as module from 'node:module';
 import * as pathModule from 'node:path';
-import { toID, md5 } from './utils.ts';
+import { toID, md5, parseGameOrigin } from './utils.ts';
 import { Config } from './config-loader.ts';
 import { actions } from './actions.ts';
-import { type User, Session } from './user.ts';
+import { ActionError, type User, Session } from './user.ts';
 import IPTools from './ip-tools.ts';
+
+export { ActionError };
 
 const SERVER_LIST_PATH = pathModule.resolve(
 	import.meta.dirname, process.env.NODE_TEST_CONTEXT ? 'test/fixtures/servers.json' : '../../config/servers.json'
@@ -52,18 +55,6 @@ function logRequest(ip: string, start: number, body: any) {
 		requestLog.write(`${Date.now()}|ip:${ip}|act:${body.act}|${Date.now() - start}ms\n`);
 	}
 }
-/**
- * Throw this to end a request with an `actionerror` message.
- */
-export class ActionError extends Error {
-	httpStatus: number;
-	constructor(message: string, httpStatus = 200) {
-		super(message);
-		this.httpStatus = httpStatus;
-		this.name = 'ActionError';
-		Error.captureStackTrace(this, ActionError);
-	}
-}
 
 export interface ActionRequest {
 	/** Name of the action */
@@ -73,6 +64,9 @@ export interface ActionRequest {
 	sid?: string;
 	servertoken?: string;
 	serverid?: string;
+	challengekeyid?: string;
+	challenge?: string;
+	challstr?: string;
 
 	[k: string]: string | undefined;
 }
@@ -135,7 +129,7 @@ export class ActionContext {
 				return { actionerror: e.message };
 			}
 
-			for (const k of ['pass', 'password']) delete body[k];
+			for (const k of ['pass', 'password', 'idToken']) delete body[k];
 			Server.crashlog(e, 'an API request', body);
 			if (Config.devmode && Config.devmode === body.devmode) {
 				throw new ActionError(e.stack + '\n' + JSON.stringify(body), 200);
@@ -195,6 +189,33 @@ export class ActionContext {
 		const result = params ? Object.fromEntries(new URLSearchParams(params)) : {};
 		if (act) result.act = act;
 		return result;
+	}
+	isSameOriginRequest() {
+		const { headers, socket } = this.request;
+		const rawOrigin = headers.origin;
+		if (!rawOrigin) return false;
+		if (headers['sec-fetch-site'] !== undefined) {
+			return headers['sec-fetch-site'] === 'same-origin';
+		}
+
+		let rawHost = headers.host;
+		let protocol = (socket as TLSSocket).encrypted ? 'https' : 'http';
+		if (socket.remoteAddress && this.isTrustedProxy(socket.remoteAddress)) {
+			const forwardedProtocol = headers['x-forwarded-proto'];
+			const forwardedHost = headers['x-forwarded-host'];
+			if (forwardedProtocol !== undefined) {
+				if (forwardedProtocol !== 'http' && forwardedProtocol !== 'https') return false;
+				protocol = forwardedProtocol;
+			}
+			if (forwardedHost !== undefined) {
+				if (typeof forwardedHost !== 'string' || forwardedHost.includes(',')) return false;
+				rawHost = forwardedHost;
+			}
+		}
+		if (!rawHost) return false;
+		const origin = URL.parse(rawOrigin);
+		const target = URL.parse(`${protocol}://${rawHost}`);
+		return !!origin && origin.protocol === protocol + ':' && origin.origin === target?.origin;
 	}
 	allowCORS(origin?: string) {
 		if (!origin) origin = this.request.headers.origin || '*';
@@ -256,6 +277,26 @@ export class ActionContext {
 	}
 	setHeader(name: string, value: string | string[]) {
 		this.response.setHeader(name, value);
+	}
+	async getHostForAssertion() {
+		const { gameOrigin, serverid } = this.body;
+		// Testclient gets to bypass the server restriction
+		if (gameOrigin === undefined || gameOrigin === 'http://localhost:8080') {
+			return (await this.getServer())?.server || 'sim3.psim.us';
+		}
+		const url = parseGameOrigin(gameOrigin, false);
+		if (!url) throw new ActionError('Invalid game login origin.');
+
+		// Like play.pokemonshowdown.com/crossdomain.php
+		let id = url.hostname.slice(0, -'.psim.us'.length);
+		if (id === 'insecure') id = 'showdown';
+		if (id.endsWith('.insecure')) id = id.slice(0, -'.insecure'.length);
+		if (id.endsWith('-afd')) id = id.slice(0, -'-afd'.length);
+		if (!id || (serverid && serverid !== id)) {
+			throw new ActionError('The game server does not match the login origin.');
+		}
+		// Fall back to hostname
+		return SimServers.servers[id]?.server || url.hostname;
 	}
 	getServer(requireToken?: boolean) {
 		return SimServers.getServer(this, requireToken);
@@ -419,9 +460,10 @@ export class Server {
 		this.activeRequests--;
 		if (!this.activeRequests) this.awaitingEnd?.();
 	}
-	async request(act: string, bodyData?: Partial<ActionRequest>) {
+	async request(act: string, bodyData?: Partial<ActionRequest>, headers: http.IncomingHttpHeaders = {}) {
 		const req = new http.IncomingMessage(new net.Socket());
 		req.method = 'POST';
+		req.headers = headers;
 		const body = ActionContext.sanitizeBody({ act, ...bodyData });
 		const context = new ActionContext(req, new http.ServerResponse(req), body);
 

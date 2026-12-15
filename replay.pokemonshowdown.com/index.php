@@ -159,66 +159,29 @@ https://replay.pokemonshowdown.com/gen7randomdoublesbattle-865046831.log
 	.linklist li {
 		padding: 2px 0;
 	}
-	.sidebar {
-		float: left;
-		width: 320px;
+	.sticky-panes {
+		display: flex;
+		align-items: flex-start;
+		justify-content: center;
 	}
-	.bar-wrapper {
-		max-width: 1100px;
-		margin: 0 auto;
-	}
-	.bar-wrapper.has-sidebar {
-		max-width: 1430px;
-	}
-	.mainbar {
-		margin: 0;
-		padding-right: 1px;
-	}
-	.mainbar.has-sidebar {
-		margin-left: 330px;
-	}
-	.bar-wrapper.has-sidebar:not(.short-viewport) .mainbar {
-		position: sticky;
-		top: 0;
-	}
-	.bar-wrapper.has-sidebar.short-viewport {
-		max-width: none;
-	}
-	.bar-wrapper.has-sidebar.short-viewport .sidebar {
+	.sticky-panes > * {
 		box-sizing: border-box;
+		min-width: 0;
+		flex: 1;
+	}
+	.sticky-panes.split > * {
 		position: sticky;
-		top: 0;
-		max-height: 100vh;
-		overflow-y: auto;
 	}
-	@media (min-width: 1431px) and (max-width: 1510px) {
-		.bar-wrapper.has-sidebar.short-viewport .sidebar {
-			width: calc(50% - 395px);
-			padding-left: calc(50% - 715px);
-		}
-		.bar-wrapper.has-sidebar.short-viewport .mainbar {
-			margin-right: calc(50% - 715px);
-			margin-left: calc(50% - 385px);
-		}
+	.sticky-panes.split > .left-pane {
+		flex-basis: var(--left-split-min);
+		max-width: 400px;
 	}
-	@media (min-width: 1511px) {
-		.sidebar {
-			width: 400px;
-		}
-		.bar-wrapper.has-sidebar {
-			max-width: 1510px;
-		}
-		.mainbar.has-sidebar {
-			margin-left: 410px;
-		}
-		.bar-wrapper.has-sidebar.short-viewport .sidebar {
-			width: calc(50% - 355px);
-			padding-left: calc(50% - 755px);
-		}
-		.bar-wrapper.has-sidebar.short-viewport .mainbar {
-			margin-right: calc(50% - 755px);
-			margin-left: calc(50% - 345px);
-		}
+	.sticky-panes.split > .right-pane {
+		flex-basis: var(--right-split-min);
+	}
+	.right-pane {
+		max-width: 1100px;
+		padding-right: 1px;
 	}
 	.section.first-section {
 		margin-top: 9px;
@@ -260,7 +223,7 @@ https://replay.pokemonshowdown.com/gen7randomdoublesbattle-865046831.log
 		<div class="nav-wrapper"><ul class="nav">
 			<li><a class="button nav-first" href="//pokemonshowdown.com/"><img src="//pokemonshowdown.com/images/pokemonshowdownbeta.png" srcset="//pokemonshowdown.com/images/pokemonshowdownbeta.png 1x, //pokemonshowdown.com/images/pokemonshowdownbeta@2x.png 2x" alt="Pok&eacute;mon Showdown" width="146" height="44" /> Home</a></li>
 			<li><a class="button" href="//pokemonshowdown.com/dex/">Pok&eacute;dex</a></li>
-			<li><a class="button cur" href="/">Replay</a></li>
+			<li><a class="button" href="/" aria-current="true">Replay</a></li>
 			<li><a class="button purplebutton" href="//smogon.com/dex/" target="_blank">Strategy</a></li>
 			<li><a class="button nav-last purplebutton" href="//smogon.com/forums/" target="_blank">Forum</a></li>
 			<li><a class="button greenbutton nav-first nav-last" href="//play.pokemonshowdown.com/">Play</a></li>
@@ -294,7 +257,6 @@ https://replay.pokemonshowdown.com/gen7randomdoublesbattle-865046831.log
 <script defer src="//play.pokemonshowdown.com/js/battle-tooltips.js?a7"></script>
 <script defer src="//play.pokemonshowdown.com/js/battle.js?a7"></script>
 
-<script defer src="/js/utils.js?"></script>
 <script defer src="/js/replays-battle.js?"></script>
 <script defer src="/js/replays-index.js?"></script>
 
@@ -323,4 +285,5 @@ if ($replay) {
 
 ?>
 
+<script defer src="//play.pokemonshowdown.com/js/sticky-panes.js?"></script>
 <script defer src="/js/replays.js?"></script>
