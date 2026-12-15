@@ -805,6 +805,7 @@ export const BattlePokemonIconIndexes: { [id: string]: number } = {
 	butterfreemega: 1320 + 51,
 	machampmega: 1320 + 54,
 	slowbrogalarmega: 1032 + 197,
+	mewtwoshadowmegax: 1320 + 13,
 	typhlosionhisuimega: 1032 + 210,
 	scizorgalarmega: 1320 + 17,
 	castformmega: 351,
