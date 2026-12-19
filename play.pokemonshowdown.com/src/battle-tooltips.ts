@@ -1303,16 +1303,15 @@ export class BattleTooltips {
 			stats.def *= 2;
 			stats.spd *= 0.5;
 		}
-		if (ability === 'hugeclamp') {
-			stats.atk *= 1.5;
-			stats.spe *= 0.5;
-		}
 		if (ability === 'convectioncurrent' && this.battle.hasPseudoWeather('Gravity')) {
 			speedModifiers.push(2);
 		}
 		// end of AGE
 		if (ability === 'hustle' || (ability === 'gorillatactics' && !clientPokemon?.volatiles['dynamax'])) {
 			stats.atk = Math.floor(stats.atk * 1.5);
+		}
+		if (ability === 'flowergift' && !weather && this.battle.tier.includes('A Golden Experience')) {
+			stats.def = Math.floor(stats.def * 1.5);
 		}
 		if (weather) {
 			if (this.battle.gen >= 4 && this.pokemonHasType(pokemon, 'Rock') && weather === 'sandstorm') {
@@ -1327,10 +1326,17 @@ export class BattleTooltips {
 			if (ability === 'slushrush' && (weather === 'hail' || weather === 'snowscape' || weather === 'eternalwinter')) {
 				speedModifiers.push(2);
 			}
+			if (ability === 'flowergift' && weather !== 'sunnyday' && this.battle.tier.includes('A Golden Experience')) {
+				stats.def = Math.floor(stats.def * 1.5);
+			}
 			if (item !== 'utilityumbrella') {
 				if (weather === 'sunnyday' || weather === 'desolateland') {
 					if (ability === 'chlorophyll') {
 						speedModifiers.push(2);
+					}
+					if (ability === 'flowergift' && this.battle.tier.includes('A Golden Experience')) {
+						stats.atk = Math.floor(stats.atk * 1.5);
+						stats.spd = Math.floor(stats.spd * 1.5);
 					}
 					if (ability === 'solarpower') {
 						stats.spa = Math.floor(stats.spa * 1.5);
@@ -2346,6 +2352,9 @@ export class BattleTooltips {
 		} else if (value.tryAbility('Illuminate') && this.battle.tier.includes('A Golden Experience')) {
 			accuracyModifiers.push(5325);
 			value.abilityModify(1.3, "Illuminate");
+		} else if (value.tryAbility('Schooling') && this.battle.tier.includes('A Golden Experience')) {
+			accuracyModifiers.push(5325);
+			value.abilityModify(1.3, "Schooling");
 		} else if (value.tryAbility('Mighty Horn') && move.flags['drill']) {
 			accuracyModifiers.push(5325);
 			value.abilityModify(1.3, "Mighty Horn");
@@ -2457,11 +2466,6 @@ export class BattleTooltips {
 		if (move.id === 'acrobatics') {
 			if (!serverPokemon.item) {
 				value.modify(2, "Acrobatics + no item");
-			}
-		}
-		if (move.id === 'hindenburg') {
-			if (!serverPokemon.item) {
-				value.modify(2, "Hindenburg + no item");
 			}
 		}
 		let variableBPCap = ['crushgrip', 'wringout'].includes(move.id) ? 120 : move.id === 'hardpress' ? 100 : undefined;
@@ -2682,7 +2686,8 @@ export class BattleTooltips {
 
 		// Other ability boosts
 		if (pokemon.status === 'brn' && move.category === 'Special') {
-			value.abilityModify(1.5, "Flare Boost");
+			// value.abilityModify(1.5, "Flare Boost");
+			value.abilityModify((this.battle.tier.includes('A Golden Experience')) ? 2 : 1.5, "Flare Boost");
 		}
 		if (move.flags['punch']) {
 			value.abilityModify(1.2, 'Iron Fist');
@@ -2778,7 +2783,8 @@ export class BattleTooltips {
 				} else if (allyAbility === 'Battery' && ally !== pokemon && move.category === 'Special') {
 					value.modify(1.3, 'Battery');
 				} else if (allyAbility === 'Power Spot' && ally !== pokemon) {
-					value.modify(1.3, 'Power Spot');
+					// value.modify(1.3, 'Power Spot');
+					value.abilityModify((this.battle.tier.includes('A Golden Experience')) ? 1.5 : 1.3, "Power Spot");
 				} else if (allyAbility === 'Steely Spirit' && moveType === 'Steel') {
 					value.modify(1.5, 'Steely Spirit');
 				}

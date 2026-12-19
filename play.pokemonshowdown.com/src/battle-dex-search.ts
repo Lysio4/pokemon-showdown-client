@@ -1642,6 +1642,8 @@ class BattleMoveSearch extends BattleTypedSearch<'move'> {
 		if (itemid === 'blastoisinite') abilityid = 'megalauncher' as ID;
 		if (itemid === 'aerodactylite') abilityid = 'toughclaws' as ID;
 		if (itemid === 'glalitite') abilityid = 'refrigerate' as ID;
+		// custom AGE
+		if (itemid === 'noctowlite') abilityid = 'endlessdream' as ID;
 
 		switch (id) {
 		case 'fakeout': case 'flamecharge': case 'nuzzle': case 'poweruppunch': case 'trailblaze':
@@ -1677,6 +1679,8 @@ class BattleMoveSearch extends BattleTypedSearch<'move'> {
 			return !moves.includes('alluringvoice') || this.formatType?.includes('doubles');
 		case 'darkvoid':
 			return dex.gen < 7;
+		case 'dreameater':
+			return abilityid === 'endlessdream';
 		case 'dualwingbeat':
 			return abilityid === 'technician' || !moves.includes('drillpeck');
 		case 'electroshot':
@@ -1753,6 +1757,8 @@ class BattleMoveSearch extends BattleTypedSearch<'move'> {
 			return dex.gen === 5;
 		case 'needlearm':
 			return dex.gen < 4;
+		case 'nightmare':
+			return abilityid === 'endlessdream';
 		case 'nightslash':
 			return !moves.includes('crunch') && !(moves.includes('knockoff') && dex.gen >= 6);
 		case 'outrage':
@@ -1812,6 +1818,8 @@ class BattleMoveSearch extends BattleTypedSearch<'move'> {
 			return dex.gen > 3;
 		case 'trickroom':
 			return species.baseStats.spe <= 100;
+		case 'wakeupslap':
+			return abilityid === 'endlessdream';
 		case 'wildcharge':
 			return !moves.includes('supercellslam');
 		case 'zapcannon':
@@ -1853,10 +1861,10 @@ class BattleMoveSearch extends BattleTypedSearch<'move'> {
 		'acidarmor', 'agility', 'aromatherapy', 'auroraveil', 'autotomize', 'awakening', 'banefulbunker', 'batonpass', 'bellydrum', 'bulkup', 'burningbulwark', 'calmmind', 'chillblain', 'chillyreception', 'clangoroussoul', 'coil', 'cottonguard', 'courtchange', 'curse', 'defog', 'destinybond', 'detect', 'disable', 'dragondance', 'encore', 'extremeevoboost', 'filletaway', 'frostbite', 'geomancy', 'glare', 'goatup', 'haze', 'healbell', 'healingwish', 'healorder', 'heartswap', 'highwater', 'honeclaws', 'kingsshield', 'junglehealing', 'leechseed', 'lifedew', 'lightscreen', 'lovelykiss', 'lunarblessing', 'lunardance', 'magiccoat', 'maxguard', 'memento', 'milkdrink', 'mistystep', 'moonlight', 'morningsun', 'musclecare', 'nastyplot', 'naturesmadness', 'ningencry', 'noretreat', 'obstruct', 'painsplit', 'partingshot', 'perishsong', 'protect', 'quiverdance', 'recover', 'reflect', 'reflecttype', 'rest', 'revivalblessing', 'roar', 'rockpolish', 'roost', 'shedtail', 'shellsmash', 'shiftgear', 'shoreup', 'silktrap', 'slackoff', 'sleeppowder', 'sleeptalk', 'softboiled', 'spikes', 'spikyshield', 'spore', 'stealthrock', 'stickyweb', 'strengthsap', 'substitute', 'switcheroo', 'swordsdance', 'synthesis', 'tailglow', 'tailwind', 'taunt', 'thunderwave', 'tidyup', 'toxic', 'transform', 'trick', 'victorydance', 'whirlwind', 'willowisp', 'wish', 'yawn',
 	] as ID[] as readonly ID[];
 	static readonly GOOD_WEAK_MOVES = [
-		'accelerock', 'acrobatics', 'aquacutter', 'avalanche', 'barbbarrage', 'befuddlepowder', 'bonemerang', 'brainblast', 'bouncybubble', 'bulletpunch', 'buzzybuzz', 'ceaselessedge', 'circlethrow', 'clearsmog', 'cruelfeather', 'doubleironbash', 'dragondarts', 'dragontail', 'drainingkiss', 'endeavor', 'facade', 'firefang', 'flamingsphere', 'flipturn', 'flowertrick', 'freezedry', 'frustration', 'fulldevotion', 'futuredoom', 'geargrind', 'gigadrain', 'goodfishing', 'grassknot', 'gyroball', 'headrush', 'houndshowl', 'icefang', 'iceshard', 'iciclespear', 'infernalparade', 'intrepidcrash', 'jumpscare', 'knockoff', 'landslide', 'lastrespects', 'lowkick', 'machpunch', 'magicmissile', 'mortalspin', 'mysticalpower', 'naturesmadness', 'nightshade', 'nuzzle', 'pikapapow', 'poisonivy', 'poisonwhip', 'populationbomb', 'psychocut', 'psyshieldbash', 'pursuit', 'quickattack', 'ragefist', 'rapidspin', 'return', 'rockblast', 'roguewave', 'ruination', 'saltcure', 'scorchingsands', 'seismictoss', 'shadowclaw', 'shadowsneak', 'sizzlyslide', 'sneakyassault', 'sonicboom', 'stoneaxe', 'stonesurge', 'storedpower', 'stormthrow', 'suckerpunch', 'superfang', 'surgingstrikes', 'sweetheart', 'tachyoncutter', 'tailslap', 'thunderclap', 'tripleaxel', 'tripledive', 'twinbeam', 'uturn', 'vacuumwave', 'veeveevolley', 'voltswitch', 'watershuriken', 'weatherball',
+		'accelerock', 'acrobatics', 'aquacutter', 'avalanche', 'barbbarrage', 'befuddlepowder', 'bonemerang', 'brainblast', 'bouncybubble', 'bulletpunch', 'buzzybuzz', 'ceaselessedge', 'circlethrow', 'clearsmog', 'cruelfeather', 'doubleironbash', 'dragondarts', 'dragontail', 'drainingkiss', 'endeavor', 'facade', 'firefang', 'flamingsphere', 'flipturn', 'flowertrick', 'freezedry', 'frustration', 'fulldevotion', 'futuredoom', 'geargrind', 'gigadrain', 'goodfishing', 'grassknot', 'gyroball', 'headrush', 'hindenburg', 'houndshowl', 'icefang', 'iceshard', 'iciclespear', 'infernalparade', 'intrepidcrash', 'jumpscare', 'knockoff', 'landslide', 'lastrespects', 'lowkick', 'machpunch', 'magicmissile', 'mortalspin', 'mysticalpower', 'naturesmadness', 'nightshade', 'nuzzle', 'pikapapow', 'poisonivy', 'poisonwhip', 'populationbomb', 'prevailingwind', 'psychocut', 'psyshieldbash', 'pursuit', 'quickattack', 'ragefist', 'rapidspin', 'return', 'rockblast', 'roguewave', 'ruination', 'saltcure', 'scorchingsands', 'seismictoss', 'shadowclaw', 'shadowsneak', 'sizzlyslide', 'sneakyassault', 'sonicboom', 'stoneaxe', 'stonesurge', 'storedpower', 'stormthrow', 'suckerpunch', 'superfang', 'surgingstrikes', 'sweetheart', 'tachyoncutter', 'tailslap', 'thunderclap', 'tripleaxel', 'tripledive', 'twinbeam', 'uturn', 'vacuumwave', 'veeveevolley', 'voltswitch', 'watershuriken', 'weatherball',
 	] as ID[] as readonly ID[];
 	static readonly BAD_STRONG_MOVES = [
-		'belch', 'burnup', 'crushclaw', 'dragonrush', 'dreameater', 'eggbomb', 'firepledge', 'flyingpress', 'futuresight', 'grasspledge', 'hyperbeam', 'hyperfang', 'hyperspacehole', 'jawlock', 'landswrath', 'megakick', 'megapunch', 'mistyexplosion', 'muddywater', 'nightdaze', 'pollenpuff', 'rockclimb', 'selfdestruct', 'shelltrap', 'skyuppercut', 'slam', 'strength', 'submission', 'synchronoise', 'takedown', 'thrash', 'uproar', 'waterpledge',
+		'belch', 'burnup', 'crushclaw', 'dragonrush', /*'dreameater',*/ 'eggbomb', 'firepledge', 'flyingpress', 'futuresight', 'grasspledge', 'hyperbeam', 'hyperfang', 'hyperspacehole', 'jawlock', 'landswrath', 'megakick', 'megapunch', 'mistyexplosion', 'muddywater', 'nightdaze', 'pollenpuff', 'rockclimb', 'selfdestruct', 'shelltrap', 'skyuppercut', 'slam', 'strength', 'submission', 'synchronoise', 'takedown', 'thrash', 'uproar', 'waterpledge',
 	] as ID[] as readonly ID[];
 	static readonly GOOD_DOUBLES_MOVES = [
 		'allyswitch', 'bulldoze', 'coaching', 'electroweb', 'faketears', 'fling', 'followme', 'healpulse', 'helpinghand', 'junglehealing', 'lifedew', 'lunarblessing', 'muddywater', 'pollenpuff', 'psychup', 'ragepowder', 'safeguard', 'skillswap', 'snipeshot', 'wideguard', 'decorate', 'snarl',
