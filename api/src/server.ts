@@ -14,7 +14,7 @@ import * as pathModule from 'node:path';
 import { toID, md5, parseGameOrigin } from './utils.ts';
 import { Config } from './config-loader.ts';
 import { actions } from './actions.ts';
-import { ActionError } from './user.ts';
+import { ActionError } from '../../lib/users.ts';
 import { APISession } from './api-session.ts';
 import IPTools from './ip-tools.ts';
 
@@ -286,7 +286,7 @@ export class ActionContext {
 		const url = parseGameOrigin(gameOrigin, false);
 		if (!url) throw new ActionError('Invalid game login origin.');
 
-		// Like play.pokemonshowdown.com/crossdomain.php
+		// Like play.pokemonshowdown.com/crossdomain.php.astro
 		let id = url.hostname.slice(0, -'.psim.us'.length);
 		if (id === 'insecure') id = 'showdown';
 		if (id.endsWith('.insecure')) id = id.slice(0, -'.insecure'.length);
